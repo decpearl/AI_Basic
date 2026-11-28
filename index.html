@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI기초 FAQ</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f6f9;
+    --ink: #14213d;
+    --ink-soft: #4a5568;
+    --line: #dde2ea;
+    --accent: #0b5cad;
+    --accent-ink: #ffffff;
+    --focus: #0b5cad;
+    --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151f;
+      --surface: #192131;
+      --ink: #e8ecf4;
+      --ink-soft: #a8b3c6;
+      --line: #2a3447;
+      --accent: #6aa9ee;
+      --accent-ink: #10151f;
+      --focus: #6aa9ee;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 10px; font-size: clamp(30px, 6vw, 40px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; }
+  .lead { margin: 0; color: var(--ink-soft); }
+
+  /* search */
+  .search { margin: 0 0 24px; }
+  .search input {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .search input::placeholder { color: var(--ink-soft); }
+
+  /* tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab .count { margin-left: 6px; font-weight: 500; font-size: 14px; opacity: .8; }
+
+  /* accordion */
+  .panel { padding-top: 8px; }
+  .item { border-bottom: 1px solid var(--line); }
+  .q {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 2px;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .q .tag { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 500; color: var(--accent); }
+  .q .chev {
+    flex: 0 0 auto;
+    width: 10px; height: 10px;
+    margin-top: 9px;
+    border-right: 2px solid var(--ink-soft);
+    border-bottom: 2px solid var(--ink-soft);
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+  }
+  .q[aria-expanded="true"] .chev { transform: rotate(-135deg); margin-top: 14px; }
+  .a-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .22s ease;
+  }
+  .a-wrap.open { grid-template-rows: 1fr; }
+  .a-inner { overflow: hidden; }
+  .a-inner p { margin: 0 0 20px; padding: 0 28px 0 2px; color: var(--ink-soft); }
+  .a-inner p + p { margin-top: -8px; }
+
+  .empty { padding: 28px 2px; color: var(--ink-soft); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .a-wrap, .q .chev { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>AI기초 FAQ</h1>
+    <p class="lead">수업 진행과 운영에 관한 질문을 모았습니다. 이메일로 문의하기 전에 먼저 확인해 주세요.</p>
+  </header>
+
+  <div class="search">
+    <input id="search" type="search" placeholder="질문 검색 (예: 결석, 공결, 동영상)" aria-label="질문 검색" autocomplete="off">
+  </div>
+
+  <div id="tabs" class="tabs" role="tablist" aria-label="FAQ 카테고리"></div>
+  <div id="panel" class="panel" role="tabpanel" tabindex="0"></div>
+</div>
+
+<script>
+/* ==========================================================
+   내용 수정은 이 부분만 고치면 됩니다.
+   - 카테고리: id(영문), title(탭 이름), items(질문/답변 목록)
+   - 질문 추가: items 안에 { q: "질문", a: ["답변 문단1", "문단2"] } 형태로 추가
+   - 답변 안에서는 <a href="...">링크</a> 같은 HTML을 쓸 수 있습니다.
+   ========================================================== */
+const FAQ = [
+  {
+    id: "attendance",
+    title: "출석",
+    items: [
+      {
+        q: "몇 번 결석하면 F인가요?",
+        a: ["전체 수업의 1/4 이상 결석하면 출결 미달로 F입니다. 주 2회(각 1시간), 15주 기준으로 총 30시간이므로 <strong>8회 결석부터</strong> 해당됩니다.",
+            "지각 3회는 결석 1회로 계산되어 이 기준에 포함되고, 동영상 강의 결석도 똑같이 포함됩니다."]
+      },
+      {
+        q: "결석이나 지각은 성적에 어떤 영향이 있나요?",
+        a: ["결석 1회당 1점 감점됩니다. 지각 3회는 결석 1회로 환산됩니다."]
+      },
+      {
+        q: "동영상 강의는 어떻게 출석이 인정되나요?",
+        a: ["각 동영상 옆에 표시된 마감일까지 100% 시청하면 출석, 50% 이상 시청하면 지각, 그 미만은 결석입니다."]
+      },
+      {
+        q: "동영상 강의 출석은 언제 확인할 수 있나요?",
+        a: ["시청 기간이 마감된 후 2주 정도 지나야 확인할 수 있습니다. 동영상 강의 출결은 교수가 진도현황을 보고 직접 처리하기 때문입니다."]
+      },
+      {
+        q: "동영상 강의를 본 뒤 꼭 확인해야 할 것이 있나요?",
+        a: ["시청 후에는 반드시 진도현황에서 100%로 표시되는지 확인하세요. PC 기준 가상대학 왼쪽 메뉴에 있습니다.",
+            "마감 후에 “다 시청했는데 100%가 안 됐어요”라고 문의하시면 받아들여지지 않습니다."]
+      },
+      {
+        q: "대면 수업은 몇 분까지 출석인가요?",
+        a: ["수업 시작 5분까지 출석, 20분까지 지각, 그 이후는 결석입니다."]
+      },
+      {
+        q: "공결이 필요하면 어떻게 하나요?",
+        a: ["수업 시작 전까지 교수님 이메일(<a href=\"mailto:decpearl@kookmin.ac.kr\">decpearl@kookmin.ac.kr</a>)로 공결 증빙 서류를 보내세요. 이때 분반과 이름을 함께 적어 주세요.",
+            "대면 수업 활동(과제, 퀴즈 등)의 추가 기회도 이메일로 문의하면 됩니다. 공결이 승인되면 감점은 없습니다.",
+            "공결 인정 사유는 <a href=\"https://www.kookmin.ac.kr/comm/menu/user/38f9c1f2d0716f9a4665578e73d98571/content/index.do\" target=\"_blank\" rel=\"noopener\">학교 출석 안내 페이지</a>에서 확인하세요."]
+      }
+    ]
+  },
+  {
+    id: "grade",
+    title: "성적",
+    items: [
+      {
+        q: "성적은 어떻게 평가되나요?",
+        a: ["절대평가입니다. 평가 항목과 비율은 학기 시작 시 안내됩니다."]
+      },
+      {
+        q: "각 활동의 점수는 어디에서 확인하나요?",
+        a: ["과제, 퀴즈 등 각 활동의 점수는 가상대학 성적부에서 확인합니다.",
+            "출석 점수는 성적부에 올라오지 않으며 학생 본인이 직접 계산합니다. 결석 1회당 1점 감점, 지각 3회는 결석 1회로 환산되고, 결석이 전체의 1/4 이상(15주 기준 8회)이면 F입니다."]
+      },
+      {
+        q: "과제를 기한 내에 제출하지 못하면 어떻게 되나요?",
+        a: ["기간 외 제출 시 해당 과제 점수의 30%가 감점됩니다. 기간 외 제출 기간은 각 과제마다 표시되어 있으며, 이 기간이 지나면 제출할 수 없습니다."]
+      },
+      {
+        q: "성적은 언제 공개되고, 이의 신청은 어떻게 하나요?",
+        a: ["성적 공개 시기와 이의 신청은 학교 일정과 방법에 따릅니다."]
+      }
+    ]
+  },
+  {
+    id: "schedule",
+    title: "수업일정",
+    items: [
+      {
+        q: "수업은 어디에서 하나요?",
+        a: ["매주 동영상 수업 1회와 대면 수업 1회로 진행됩니다. 시간표상 강의실이 경영관 1층 콘서트홀인 수업은 동영상 강의로 대체되고, 공학관이나 북악관 강의실 수업은 대면 수업입니다.",
+            "수업 요일과 시간은 수강 신청한 시간표에서 확인하세요."]
+      },
+      {
+        q: "대면 수업 강의실은 어디서 확인하나요?",
+        a: ["시간표 또는 ON국민 앱의 수업정보에서 확인하세요."]
+      },
+      {
+        q: "휴강이나 보강은 어떻게 알 수 있나요?",
+        a: ["가상대학 공지사항에서 확인하세요."]
+      }
+    ]
+  },
+  {
+    id: "contact",
+    title: "문의",
+    items: [
+      {
+        q: "수업 관련 질문은 어떻게 하나요?",
+        a: ["교수님 이메일(<a href=\"mailto:decpearl@kookmin.ac.kr\">decpearl@kookmin.ac.kr</a>)로 문의해 주세요. 가상대학 메시지나 K-talk으로 보내면 답변을 받지 못할 수 있습니다."]
+      },
+      {
+        q: "문의하면 답변은 얼마나 걸리나요?",
+        a: ["월~금에는 보통 24시간 이내에 답변합니다. 주말에는 24시간이 넘을 수 있습니다."]
+      },
+      {
+        q: "이메일을 보낼 때 주의할 점이 있나요?",
+        a: ["반드시 분반과 이름을 적어 주세요. 분반은 가상대학에서 과목명 옆 과목코드의 끝 2자리 숫자입니다."]
+      }
+    ]
+  }
+];
+
+/* ---------------- 아래는 동작 코드 (수정 불필요) ---------------- */
+const tabsEl = document.getElementById("tabs");
+const panelEl = document.getElementById("panel");
+const searchEl = document.getElementById("search");
+let current = FAQ[0].id;
+let uid = 0;
+
+function buildItem(item, tagText) {
+  const n = ++uid;
+  const wrap = document.createElement("div");
+  wrap.className = "item";
+
+  const btn = document.createElement("button");
+  btn.className = "q";
+  btn.type = "button";
+  btn.id = "q" + n;
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "a" + n);
+
+  const label = document.createElement("span");
+  if (tagText) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = tagText;
+    label.appendChild(tag);
+  }
+  label.appendChild(document.createTextNode(item.q));
+  const chev = document.createElement("span");
+  chev.className = "chev";
+  chev.setAttribute("aria-hidden", "true");
+  btn.append(label, chev);
+
+  const aw = document.createElement("div");
+  aw.className = "a-wrap";
+  aw.id = "a" + n;
+  aw.setAttribute("role", "region");
+  aw.setAttribute("aria-labelledby", "q" + n);
+  const inner = document.createElement("div");
+  inner.className = "a-inner";
+  inner.innerHTML = item.a.map(p => "<p>" + p + "</p>").join("");
+  aw.appendChild(inner);
+
+  btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    aw.classList.toggle("open", !open);
+  });
+
+  wrap.append(btn, aw);
+  return wrap;
+}
+
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  FAQ.forEach(cat => {
+    const b = document.createElement("button");
+    b.className = "tab";
+    b.type = "button";
+    b.role = "tab";
+    b.id = "tab-" + cat.id;
+    b.setAttribute("aria-selected", String(cat.id === current));
+    b.setAttribute("aria-controls", "panel");
+    b.tabIndex = cat.id === current ? 0 : -1;
+    b.innerHTML = cat.title + '<span class="count">' + cat.items.length + "</span>";
+    b.addEventListener("click", () => selectTab(cat.id));
+    b.addEventListener("keydown", e => {
+      const i = FAQ.findIndex(c => c.id === cat.id);
+      let t = null;
+      if (e.key === "ArrowRight") t = FAQ[(i + 1) % FAQ.length].id;
+      if (e.key === "ArrowLeft") t = FAQ[(i - 1 + FAQ.length) % FAQ.length].id;
+      if (t) { e.preventDefault(); selectTab(t); document.getElementById("tab-" + t).focus(); }
+    });
+    tabsEl.appendChild(b);
+  });
+}
+
+function renderPanel() {
+  panelEl.innerHTML = "";
+  const cat = FAQ.find(c => c.id === current);
+  panelEl.setAttribute("aria-labelledby", "tab-" + cat.id);
+  cat.items.forEach(it => panelEl.appendChild(buildItem(it)));
+}
+
+function selectTab(id) {
+  current = id;
+  history.replaceState(null, "", "#" + id);
+  renderTabs();
+  renderPanel();
+}
+
+function renderSearch(query) {
+  const q = query.trim().toLowerCase();
+  panelEl.innerHTML = "";
+  panelEl.removeAttribute("aria-labelledby");
+  const tmp = document.createElement("div");
+  let found = 0;
+  FAQ.forEach(cat => {
+    cat.items.forEach(it => {
+      tmp.innerHTML = it.a.join(" ");
+      const text = (it.q + " " + tmp.textContent).toLowerCase();
+      if (text.includes(q)) {
+        panelEl.appendChild(buildItem(it, cat.title));
+        found++;
+      }
+    });
+  });
+  if (!found) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.innerHTML = "검색 결과가 없습니다. 다른 단어로 검색하거나 <a href=\"mailto:decpearl@kookmin.ac.kr\">이메일</a>로 문의해 주세요.";
+    panelEl.appendChild(p);
+  }
+}
+
+searchEl.addEventListener("input", () => {
+  const v = searchEl.value;
+  if (v.trim()) {
+    tabsEl.style.display = "none";
+    renderSearch(v);
+  } else {
+    tabsEl.style.display = "";
+    renderTabs();
+    renderPanel();
+  }
+});
+
+(function init() {
+  const h = location.hash.replace("#", "");
+  if (FAQ.some(c => c.id === h)) current = h;
+  renderTabs();
+  renderPanel();
+})();
+</script>
+</body>
+</html>
